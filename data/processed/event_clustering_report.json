@@ -1,0 +1,62 @@
+{
+  "rows_total": 348766,
+  "rows_after_date_filter": 346217,
+  "rows_after_min_article_words": 326616,
+  "unique_articles_exact": 286889,
+  "candidate_edges": 36026,
+  "same_headline_links": 18171,
+  "lead_only_near_duplicate_links": 24655,
+  "unique_stories_after_near_duplicate_collapse": 263947,
+  "near_duplicate_articles_collapsed": 22942,
+  "events_with_ge2_stories": 2980,
+  "events_dropped": {
+    "fewer_than_min_sources": 1328,
+    "event_too_large(>max_docs)": 7,
+    "silver_reference_failed_or_too_short": 15
+  },
+  "final_clusters": 1630,
+  "docs_per_cluster_histogram": {
+    "2": 1361,
+    "3": 195,
+    "4": 45,
+    "5": 15,
+    "6": 5,
+    "7": 6,
+    "8": 1,
+    "9": 1,
+    "10": 1
+  },
+  "distinct_sources_per_cluster_mean": 2.152760736196319,
+  "silver_reference_words": {
+    "p10": 107.0,
+    "median": 118.0,
+    "p90": 131.0
+  },
+  "input_words_per_cluster": {
+    "p10": 317.9,
+    "median": 667.0,
+    "p90": 1352.2000000000003
+  },
+  "date_range": [
+    "2000-01-01",
+    "2025-07-20"
+  ],
+  "config": {
+    "min_date": "1998-01-01",
+    "max_date": "2025-12-31",
+    "min_article_words": 50,
+    "window_days": 3,
+    "tau_near_duplicate": 0.8,
+    "tau_link": 0.4,
+    "min_terms": 8,
+    "min_sources": 2,
+    "max_docs": 10,
+    "min_summary_words": 20,
+    "silver_words": 110,
+    "silver_min_words": 40,
+    "silver_mmr_lambda": 0.7,
+    "silver_redundancy_sim": 0.45,
+    "audit_n": 50,
+    "seed": 42
+  }
+}

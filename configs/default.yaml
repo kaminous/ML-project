@@ -1,0 +1,151 @@
+# CoheraText default configuration, tuned for a 6 GB GPU (RTX 3050 class).
+# Every number marked "provisional" is a starting point, NOT a justified value:
+# use experiments/tune_packing.py and experiments/reward_sweep.py to justify them.
+seed: 42
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  splits: data/splits
+  outputs: outputs
+  checkpoints: checkpoints
+
+data:
+  file: null              # null = auto-detect data files under paths.raw
+  cluster_col: null       # null = auto-detect (see `python main.py inspect`)
+  docs_col: null
+  doc_text_col: null
+  summary_col: null
+  meta_cols: [category, newspaper, date, url, title, headline, split_group, member_summaries, source_row_ids]
+  event_clusters_file: data/processed/newssumm_event_clusters.jsonl   # produced by `main.py cluster-events`
+  docs_separator: "|||||"
+  min_docs: 2
+  max_docs: 10
+  min_doc_words: 30
+  min_summary_words: 20
+  max_samples: null       # set e.g. 2000 for a quick pilot run
+  split_ratios: {train: 0.8, val: 0.1, test: 0.1}
+
+event_clustering:         # NewsSumm has NO cluster ids: this derives them (utils/event_clustering.py)
+  min_date: "1998-01-01"
+  max_date: "2025-12-31"
+  min_article_words: 50
+  window_days: 3
+  tau_near_duplicate: 0.80    # TF-IDF cosine on headline + first 80 words
+  tau_link: 0.40              # eyeballed on real data, NOT tuned against a metric
+  min_terms: 8                # an article with fewer informative TF-IDF terms never links (guards hash-collision links)
+  min_sources: 2              # distinct (normalised) newspapers per cluster
+  max_docs: 10
+  min_summary_words: 20
+  silver_words: 110
+  silver_min_words: 40
+  silver_mmr_lambda: 0.7
+  silver_redundancy_sim: 0.45
+  audit_n: 50
+  seed: 42
+
+embedding:
+  backend: sbert          # sbert | hashing (hashing = offline, for tests only)
+  model: sentence-transformers/all-MiniLM-L6-v2
+  batch_size: 64
+
+nli:                      # used by Agent 2, Agent 3 verification and the RL reward
+  backend: hf             # hf | heuristic (heuristic = offline, for tests only)
+  model: cross-encoder/nli-deberta-v3-small
+  batch_size: 32
+  max_length: 320
+
+packing:                  # Agent 1 (provisional values)
+  budget_tokens: 640
+  weights: {relevance: 0.25, density: 0.10, textrank: 0.20, lead: 0.10, crossdoc: 0.35}
+  tau_crossdoc: 0.60
+  tau_redundancy: 0.82
+  mmr_lambda: 0.70
+  min_per_doc: 1
+  max_doc_share: 0.50
+  textrank_min_sim: 0.20
+  min_sentence_words: 5
+  use_redundancy_filter: true
+
+aggregation:              # Agent 2 (provisional values)
+  tau_group: 0.62
+  tau_group_entity: 0.45
+  hub_entity_ratio: 0.50
+  tau_dup: 0.88
+  max_per_group: 3
+  attention_temperature: 0.10
+  detect_contradictions: true
+  tau_conflict_candidate: 0.50
+  tau_numeric: 0.65
+  nli_conflict_threshold: 0.70
+  max_pairs_per_unit: 3
+  max_pairs_total: 120
+  majority_margin: 2
+  dedupe: true
+  order: importance       # importance | document
+
+generator:                # Agent 3
+  model: facebook/bart-base
+  count_backend: tokenizer   # tokenizer | approx (approx = no transformers needed)
+  max_input_tokens: 1024
+  max_new_tokens: 256
+  min_new_tokens: 50
+  num_beams: 4
+  no_repeat_ngram_size: 3
+  length_penalty: 1.0
+  batch_size: 2
+  checkpoint_sft: checkpoints/generator_sft
+  checkpoint_rl: checkpoints/generator_rl
+  verify: {top_k: 3, support_threshold: 0.5, drop_unsupported: false}
+
+sft:
+  generator: {lr: 5.0e-5, epochs: 3, batch_size: 2, grad_accum: 8, warmup_ratio: 0.05,
+              weight_decay: 0.01, max_target_tokens: 256, max_train_samples: null,
+              max_val_samples: 300, optimizer: adamw, gradient_checkpointing: false, precision: auto}
+
+rl:                       # SCST / REINFORCE with greedy baseline (see docs/DESIGN.md)
+  lr: 1.0e-5
+  steps: 1500
+  batch_size: 2
+  grad_accum: 4
+  num_samples: 2
+  gamma_rl: 0.7           # loss = gamma*RL + (1-gamma)*ML  (ML term stabilises training)
+  max_new_tokens: 200
+  sample_top_p: 0.95
+  grad_clip: 1.0
+  eval_every: 250
+  val_samples: 60
+  precision: auto
+
+reward:                   # provisional weights; justify with experiments/reward_sweep.py
+  weights: {factuality: 0.35, coverage: 0.20, coherence: 0.10, relevance: 0.25,
+            redundancy: 0.15, length: 0.10}
+  nli_top_k: 3
+  coverage_lo: 0.30
+  coverage_hi: 0.70
+  redundancy_tau: 0.75
+  min_words: 50
+  max_words: 250
+
+evaluation:               # evaluation models are deliberately DIFFERENT from the reward models
+  embedder: sentence-transformers/all-mpnet-base-v2
+  nli_model: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
+  nli_batch_size: 16
+  bertscore_model: roberta-large
+  bertscore_batch_size: 16
+  support_threshold: 0.5
+  top_k_premises: 3
+  redundancy_tau: 0.75
+  coverage_tau: 0.60
+  factcc: {enabled: false, model: manueldeprada/FactCC}
+  bootstrap_samples: 10000
+  alpha: 0.05
+  test_limit: null        # e.g. 200 to evaluate on a subset
+
+baseline_generation:      # identical decoding for all six baselines (fairness)
+  num_beams: 4
+  no_repeat_ngram_size: 3
+  max_new_tokens: 256
+  min_new_tokens: 50
+  length_penalty: 1.0
+  early_stopping: true
