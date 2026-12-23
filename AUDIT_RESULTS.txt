@@ -1,0 +1,41 @@
+CoheraText working-copy audit
+Date: 2026-12-16
+
+Source checks:
+- python -m compileall -q . : PASS
+- python -m pytest -q : PASS (13 tests)
+- python main.py -h : PASS
+- python main.py smoke-test : PASS (offline Agents 1-2 + heuristic reward)
+- python main.py models-info : PASS
+
+Environment limitation:
+- torch is installed.
+- transformers, sentence-transformers, rouge-score, and bert-score are not installed in the audit runtime.
+- No NewsSumm dataset or trained model checkpoints were present in the supplied archive.
+- Therefore model downloads/inference, SFT, SCST, baseline benchmarking, and full evaluation were not run.
+
+Research limitations:
+- Existing RL is single-agent SCST/REINFORCE on the generator, not MARL.
+- Agents 1 and 2 are deterministic.
+- QAGS/QAFactEval are export-only; FactCC is optional and requires checkpoint verification.
+- The paper's listed NewsSumm schema does not explicitly identify a cluster ID or cluster-level reference field;
+  the actual Zenodo files must be inspected before dataset preparation.
+
+Changes in this continuation:
+- Removed unsafe fallback that grouped article rows by identical reference summaries.
+- Added fail-fast validation for missing cluster IDs and multiple distinct references per cluster.
+- Replaced truncated MD5 fingerprints with full-text normalized SHA-256 fingerprints.
+- Added regression tests for dataset grouping and fingerprint behavior.
+- Added early validation for empty SFT/SCST data and CUDA availability.
+- Fixed SCST to flush final partial gradient-accumulation windows.
+- Added dataset readiness and implementation status documentation.
+
+
+Continuation 2 (dataset work, 2026-12-16):
+- Inspected the real NewsSumm xlsx: 348,766 article-level rows, 6 populated columns, no cluster/event id.
+- Added streaming xlsx->parquet loader, profile-raw, near-duplicate-aware event clustering and silver-reference protocol
+  (utils/newssumm_data.py, utils/event_clustering.py); month-block leak-free splits; multi-reference (member summary) metrics.
+- Fixed: glued sentences ('workers.Meanwhile'), hash-collision links (min_terms guard), newspaper-name variants.
+- Result: 1,630 derived clusters (83% two-document); splits 1,303/168/159; 17 offline tests pass; cluster-events,
+  prepare and build-inputs (offline backends) run on the real data.
+- STILL NOT RUN: anything needing transformers/sentence-transformers/GPU (SBERT, NLI, baselines, SFT, SCST, BERTScore).

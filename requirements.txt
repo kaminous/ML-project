@@ -1,0 +1,18 @@
+# Install PyTorch FIRST using the command from https://pytorch.org (pick your CUDA version), e.g.
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+transformers>=4.40,<5
+sentence-transformers>=2.7
+sentencepiece
+protobuf
+numpy
+pandas
+scipy
+scikit-learn
+pyyaml
+tqdm
+openpyxl
+rouge-score
+bert-score
+matplotlib
+seaborn
+pytest
