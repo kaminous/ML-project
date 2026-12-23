@@ -1,0 +1,47 @@
+{
+  "rows": 348766,
+  "columns_populated": [
+    "newspaper",
+    "published_date",
+    "headline",
+    "article_text",
+    "human_summary",
+    "category"
+  ],
+  "has_cluster_or_event_id": false,
+  "empty_values": {
+    "newspaper": 1,
+    "date": 1355,
+    "headline": 2,
+    "human_summary": 1,
+    "category": 5
+  },
+  "distinct_newspaper_strings": 3854,
+  "distinct_category_strings": 5081,
+  "categories_with_>=100_rows": 33,
+  "article_words": {
+    "p1": 19.0,
+    "p10": 69.0,
+    "median": 273.0,
+    "p90": 659.0,
+    "p99": 1306.0
+  },
+  "summary_words": {
+    "p1": 11.0,
+    "p10": 46.0,
+    "median": 92.0,
+    "p90": 151.0,
+    "p99": 242.0
+  },
+  "articles_<30_words": 8290,
+  "summaries_<20_words": 7627,
+  "unique_article_texts(exact)": 305279,
+  "rows_that_are_exact_duplicate_articles": 43487,
+  "max_copies_of_one_article": 1130,
+  "duplicate_article_groups": 25228,
+  "dup_groups_with_identical_summaries_pct": 39.73759315046773,
+  "dup_groups_with_>=2_distinct_summaries": 15203,
+  "unparseable_or_missing_dates": 1355,
+  "dates_in_1998-2025": 346217,
+  "dates_outside_1998-2025(suspect)": 1194
+}
